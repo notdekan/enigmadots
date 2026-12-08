@@ -1,0 +1,260 @@
+#!/usr/bin/env bash
+# enigma-monitors — detect outputs and generate the per-machine display config.
+# MangoWM is the primary target. Umbriel is generated too when its config dir
+# exists (or with --with-umbriel), so it is ready when we enable it later.
+set -euo pipefail
+
+DRY_RUN=0
+AUTO=0
+FORCE=0
+WITH_UMBRIEL=0
+
+for arg in "$@"; do
+  case "$arg" in
+    -n|--dry-run) DRY_RUN=1 ;;
+    --auto) AUTO=1 ;;
+    --force) FORCE=1 ;;
+    --with-umbriel) WITH_UMBRIEL=1 ;;
+    -h|--help)
+      echo "Usage: enigma-monitors [--auto] [--force] [--with-umbriel] [--dry-run]"
+      echo "  --auto           no prompts (automatic layout)"
+      echo "  --force          regenerate even if an explicit layout exists"
+      echo "  --with-umbriel   also write Umbriel's outputs.toml"
+      echo "  --dry-run        print generated files, write nothing"
+      exit 0 ;;
+    *) echo "unknown option: $arg" >&2; exit 1 ;;
+  esac
+done
+
+CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}"
+MANGO_CONF="$CONFIG/mango/monitors.conf"
+UMBRIEL_OUT="$CONFIG/umbriel/outputs.toml"
+
+# Umbriel stays opt-in: only touch it if its config directory exists.
+[[ -d $CONFIG/umbriel ]] && WITH_UMBRIEL=1
+
+if [[ -t 1 ]]; then
+  RESET=$'\033[0m'; DIM=$'\033[2m'; BOLD=$'\033[1m'
+  PINK=$'\033[38;5;212m'; PURPLE=$'\033[38;5;99m'
+  GREEN=$'\033[38;5;114m'; YELLOW=$'\033[38;5;179m'; RED=$'\033[38;5;203m'
+else
+  RESET=; DIM=; BOLD=; PINK=; PURPLE=; GREEN=; YELLOW=; RED=
+fi
+HAS_GUM=0
+command -v gum >/dev/null 2>&1 && HAS_GUM=1
+
+info() { printf '  %s·%s %s\n' "$DIM" "$RESET" "$*"; }
+ok()   { printf '  %s✓%s %s\n' "$GREEN" "$RESET" "$*"; }
+warn() { printf '  %s!%s %s\n' "$YELLOW" "$RESET" "$*"; }
+die()  { printf '  %s✗%s %s\n' "$RED" "$RESET" "$*" >&2; exit 1; }
+
+trim_float() { printf '%g' "$1"; }
+regex_escape() { printf '%s' "$1" | sed 's/[][\\.^$*+?(){}|]/\\&/g'; }
+
+choose() {
+  local prompt=$1; shift
+  if (( HAS_GUM )); then
+    gum choose --header "$prompt" "$@"
+  else
+    printf '  %s\n' "$prompt" >&2
+    local i=1 o
+    for o in "$@"; do printf '    %d) %s\n' "$i" "$o" >&2; i=$((i+1)); done
+    local a; read -r -p "  > " a
+    local -a arr=("$@"); printf '%s\n' "${arr[$((a-1))]}"
+  fi
+}
+
+[[ -n ${WAYLAND_DISPLAY:-} ]] || die "No Wayland session. Log into Mango, then run this again."
+command -v wlr-randr >/dev/null 2>&1 || die "wlr-randr is missing. Install it: sudo pacman -S wlr-randr"
+
+printf '\n%sDisplay setup%s\n\n' "$PINK$BOLD" "$RESET"
+
+if ! raw="$(wlr-randr 2>/dev/null)" || [[ -z $raw ]]; then
+  die "wlr-randr could not query outputs. In Umbriel you can use Noctalia's umbriel-displays plugin instead."
+fi
+
+# Parse `wlr-randr` text (no jq dependency).
+# Output columns: name enabled width height refresh x y scale
+rows=()
+while IFS= read -r line; do
+  [[ -n $line ]] && rows+=("$line")
+done < <(printf '%s\n' "$raw" | awk '
+  function emit() {
+    if (name == "" || enabled != "true") return
+    if (cur != "") s = cur; else if (pref != "") s = pref; else s = first
+    if (s == "") return
+    split(s, a, "@"); split(a[1], d, "x")
+    printf "%s\t%s\t%s\t%s\t%d\t%s\t%s\t%s\n", name, enabled, d[1], d[2], a[2] + 0.5, px, py, scale
+  }
+  /^[^ \t]/ { emit(); name=$1; enabled="true"; px=0; py=0; scale=1; first=""; pref=""; cur=""; next }
+  /^  Enabled:/ { enabled = ($2 == "yes") ? "true" : "false"; next }
+  /^  Position:/ { split($2, p, ","); px=p[1]; py=p[2]; next }
+  /^  Scale:/ { scale=$2; next }
+  /^    [0-9]+x[0-9]+ px,/ {
+    w=$1; sub(/x.*/,"",w)
+    h=$1; sub(/^[0-9]+x/,"",h); sub(/[^0-9].*/,"",h)
+    m=w"x"h"@"$3
+    if (first=="") first=m
+    if ($0 ~ /\(preferred\)/) pref=m
+    if ($0 ~ /\(current\)/) cur=m
+    next
+  }
+  END { emit() }
+')
+
+((${#rows[@]})) || die "No enabled outputs reported by wlr-randr."
+
+printf '  %-14s %-16s %-8s %s\n' "OUTPUT" "MODE" "SCALE" "POSITION"
+for r in "${rows[@]}"; do
+  IFS=$'\t' read -r n en w h hz x y s <<<"$r"
+  s="$(trim_float "$s")"
+  printf '  %s%-14s%s %sx%s@%-6s %-8s (%s, %s)\n' \
+    "$PINK" "$n" "$RESET" "$w" "$h" "$hz" "$s" "$x" "$y"
+done
+printf '\n'
+
+count=${#rows[@]}
+
+# Never silently wipe an explicit layout on a re-run.
+umbriel_has_layout=0
+if (( WITH_UMBRIEL )) && [[ -f $UMBRIEL_OUT ]] && grep -qE '^\[output\.' "$UMBRIEL_OUT"; then
+  umbriel_has_layout=1
+fi
+if (( AUTO && ! FORCE )) && [[ -f $MANGO_CONF ]] && grep -qE '^monitor_rule=' "$MANGO_CONF"; then
+  info "Existing Mango display layout found — keeping it."
+  info "Run 'enigma-monitors --force' to regenerate."
+  exit 0
+fi
+
+# Decide the layout.
+mode="auto"
+layout_rows=()
+
+if (( count == 1 )); then
+  IFS=$'\t' read -r n en w h hz x y s <<<"${rows[0]}"
+  s="$(trim_float "$s")"
+  if (( AUTO )); then
+    choice="Auto"
+  else
+    choice="$(choose "How should $n behave?" \
+      "Auto — let the compositor choose the best mode (recommended)" \
+      "Pin current mode ${w}x${h}@${hz}" || true)"
+  fi
+  if [[ $choice == Pin* ]]; then
+    mode="pinned"
+    layout_rows=("$n"$'\t'"$w"$'\t'"$h"$'\t'"$hz"$'\t'"0"$'\t'"0"$'\t'"$s")
+  fi
+else
+  if (( AUTO )); then
+    choice="Auto"
+  else
+    choice="$(choose "You have $count displays. Arrange them how?" \
+      "Extend — place them side by side (recommended)" \
+      "Auto — let the compositor decide")"
+  fi
+  if [[ $choice == Extend* ]]; then
+    mode="extend"
+    names=(); for r in "${rows[@]}"; do IFS=$'\t' read -r n _ <<<"$r"; names+=("$n"); done
+    left="$(choose "Which output is on the LEFT?" "${names[@]}")"
+    [[ -n $left ]] || die "No output selected."
+    ordered=()
+    for r in "${rows[@]}"; do IFS=$'\t' read -r n _ <<<"$r"; [[ $n == "$left" ]] && ordered+=("$r"); done
+    for r in "${rows[@]}"; do IFS=$'\t' read -r n _ <<<"$r"; [[ $n == "$left" ]] || ordered+=("$r"); done
+    cursor_x=0
+    for r in "${ordered[@]}"; do
+      IFS=$'\t' read -r n en w h hz x y s <<<"$r"
+      s="$(trim_float "$s")"
+      layout_rows+=("$n"$'\t'"$w"$'\t'"$h"$'\t'"$hz"$'\t'"$cursor_x"$'\t'"0"$'\t'"$s")
+      # positions are logical pixels: account for output scale
+      lw="$(awk -v w="$w" -v s="$s" 'BEGIN { printf "%d", (w / s) + 0.5 }')"
+      cursor_x=$((cursor_x + lw))
+    done
+  fi
+fi
+
+# ── generate ─────────────────────────────────────────────────────────────
+mango_tmp="$(mktemp)"
+umbriel_tmp=""
+(( WITH_UMBRIEL )) && umbriel_tmp="$(mktemp)"
+trap 'rm -f "$mango_tmp" ${umbriel_tmp:+"$umbriel_tmp"}' EXIT
+stamp="$(date '+%Y-%m-%d %H:%M')"
+
+{
+  echo "# Generated by enigma-monitors on $stamp"
+  echo "# Re-run 'enigma-monitors' to change. Safe to delete: auto mode follows EDID."
+  if [[ $mode == auto ]]; then
+    echo "# Automatic mode — no explicit rules."
+  else
+    for r in "${layout_rows[@]}"; do
+      IFS=$'\t' read -r n w h hz x y s <<<"$r"
+      s="$(trim_float "$s")"
+      primary=""
+      [[ $x == 0 ]] && primary=",primary:1"
+      echo "monitor_rule=name:^$(regex_escape "$n")\$,width:$w,height:$h,refresh:$hz,x:$x,y:$y,scale:$s,vrr:0$primary"
+    done
+  fi
+} > "$mango_tmp"
+
+if (( WITH_UMBRIEL )); then
+  {
+    echo "# Generated by enigma-monitors on $stamp"
+    echo "# Re-run 'enigma-monitors' to change. Safe to delete: auto mode follows EDID."
+    if [[ $mode == auto ]]; then
+      echo "# Automatic mode — no explicit outputs."
+    else
+      for r in "${layout_rows[@]}"; do
+        IFS=$'\t' read -r n w h hz x y s <<<"$r"
+        s="$(trim_float "$s")"
+        echo
+        echo "[output.\"$n\"]"
+        echo "mode = \"${w}x${h}@${hz}\""
+        echo "position = [$x, $y]"
+        echo "scale = $s"
+        echo "tearing = true"
+        echo "workspaces = 9"
+      done
+    fi
+  } > "$umbriel_tmp"
+fi
+
+if (( DRY_RUN )); then
+  printf '%s── %s (dry-run) ──%s\n' "$PURPLE" "$MANGO_CONF" "$RESET"
+  cat "$mango_tmp"
+  if (( WITH_UMBRIEL )) && ! (( AUTO && ! FORCE && umbriel_has_layout )); then
+    printf '%s── %s (dry-run) ──%s\n' "$PURPLE" "$UMBRIEL_OUT" "$RESET"
+    cat "$umbriel_tmp"
+  fi
+  exit 0
+fi
+
+mkdir -p "$(dirname "$MANGO_CONF")"
+install -m644 "$mango_tmp" "$MANGO_CONF"
+ok "wrote $MANGO_CONF"
+
+if (( WITH_UMBRIEL )); then
+  if (( AUTO && ! FORCE && umbriel_has_layout )); then
+    info "Keeping existing Umbriel layout."
+  else
+    mkdir -p "$(dirname "$UMBRIEL_OUT")"
+    install -m644 "$umbriel_tmp" "$UMBRIEL_OUT"
+    ok "wrote $UMBRIEL_OUT"
+  fi
+fi
+
+# Fill the Noctalia primary-output placeholder on first run.
+NOCTALIA_CONF="$CONFIG/noctalia/noctalia-config.toml"
+if [[ -f $NOCTALIA_CONF ]] && grep -q '__PRIMARY_OUTPUT__' "$NOCTALIA_CONF" 2>/dev/null; then
+  primary_name=""
+  for r in "${rows[@]}"; do IFS=$'\t' read -r primary_name _ <<<"$r"; break; done
+  if [[ -n $primary_name ]]; then
+    sed -i "s|__PRIMARY_OUTPUT__|$primary_name|g" "$NOCTALIA_CONF"
+    info "bound Noctalia widgets to $primary_name"
+  fi
+fi
+
+if [[ $mode == auto ]]; then
+  info "Automatic mode: the compositor will pick the best mode for each monitor."
+else
+  info "Explicit layout written. Re-run 'enigma-monitors' if you change cables/monitors."
+fi
+info "Reload Mango with Super+R."

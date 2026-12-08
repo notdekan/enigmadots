@@ -1,0 +1,69 @@
+[keybinds]
+
+"Mod+T" = { action = "spawn foot", repeat = false }
+"Mod+E" = { action = "spawn luciole", repeat = false }
+"Mod+Q" = { action = "window-close", repeat = false }
+"Mod+Ctrl+Shift+m" = "session-quit"
+
+# Noctalia 
+
+"Mod+Space" = "spawn noctalia msg panel-toggle launcher"
+"Alt+Tab" = "spawn noctalia msg window-switcher hold"
+"Super+Shift+V" = "spawn noctalia msg panel-toggle clipboard"
+
+"Ctrl+Print" = "spawn noctalia msg screenshot-region"
+"Print" = "spawn noctalia msg screenshot-fullscreen"
+"Shift+Print" = "spawn noctalia msg screenshot-window"
+"Super+Print" = "spawn noctalia msg screenshot-annotate"
+
+
+"Mod+Left" = "window-focus-left"
+"Mod+Down" = "window-focus-down"	
+"Mod+Up" = "window-focus-up"
+"Mod+Right" = "window-focus-right"
+"Mod+Shift+Left" = "column-move-left"
+"Mod+Shift+Down" = "window-move-down"
+"Mod+Shift+Up" = "window-move-up"
+"Mod+Shift+Right" = "column-move-right"
+
+"Mod+L" = { action = "workspace-set-layout toggle scrolling stacking" }
+"Mod+V" = { action = "window-toggle-floating", repeat = false }
+"Mod+Shift+T" = { action = "window-focus-switch-floating", repeat = false }
+"Mod+P" = { action = "window-toggle-pinned", repeat = false }
+"Mod+Shift+F" = { action = "window-toggle-fullscreen", repeat = false }
+"Mod+F" = { action = "window-toggle-maximize", repeat = false }
+"Mod+R" = "window-cycle-primary-extent"
+"Mod+Shift+R" = "window-cycle-primary-extent-back"
+"Mod+Comma" = "window-consume-left"
+"Mod+Period" = "window-consume-right"
+"Mod+WheelUp" = "window-focus-left"
+"Mod+WheelDown" = "window-focus-right"
+"Mod+D" = { action = "overview-toggle", repeat = false }
+
+"Mod+Ctrl+Left" = "spawn playerctl previous"
+"Mod+Ctrl+Right" = "spawn playerctl next"
+"Mod+Ctrl+Down" = "spawn playerctl play-pause"
+
+"Mod+1" = "workspace-switch 1"
+"Mod+2" = "workspace-switch 2"
+"Mod+3" = "workspace-switch 3"
+"Mod+4" = "workspace-switch 4"
+"Mod+5" = "workspace-switch 5"
+"Mod+6" = "workspace-switch 6"
+"Mod+7" = "workspace-switch 7"
+"Mod+8" = "workspace-switch 8"
+"Mod+9" = "workspace-switch 9"
+"Mod+Shift+1" = "window-move-to-workspace 1"
+"Mod+Shift+2" = "window-move-to-workspace 2"
+"Mod+Shift+3" = "window-move-to-workspace 3"
+"Mod+Shift+4" = "window-move-to-workspace 4"
+"Mod+Shift+5" = "window-move-to-workspace 5"
+"Mod+Shift+6" = "window-move-to-workspace 6"
+"Mod+Shift+7" = "window-move-to-workspace 7"
+"Mod+Shift+8" = "window-move-to-workspace 8"
+"Mod+Shift+9" = "window-move-to-workspace 9"
+
+
+
+"Mod+Shift+S" = "window-move-to-scratchpad"
+"Mod+S" = "scratchpad-toggle"

@@ -1,0 +1,4 @@
+# chaotic-aur repository
+# Only noctalia-git lives here. If you prefer the stable `noctalia` package
+# from extra, remove this entry and the installer will not need chaotic-aur.
+noctalia-git

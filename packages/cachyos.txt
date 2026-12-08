@@ -1,0 +1,3 @@
+# CachyOS repository — reserved for later.
+# Umbriel support is staged but not enabled yet; uncomment when we add it.
+# umbriel

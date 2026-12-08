@@ -1,0 +1,339 @@
+[audio]
+enable_sounds = false
+
+[bar.default]
+background_opacity = 0.24999999441206455
+capsule = false
+capsule_border_width = 0.5
+capsule_opacity = 0.0
+capsule_thickness = 0.84999998472630978
+center = [ "workspaces" ]
+concave_edge_corners = false
+end = [ "group:g2" ]
+font_family = "JetBrainsMono NFM Medium"
+font_scale = 0.84999998845160007
+font_weight = 700
+margin_ends = 0
+padding = 10
+position = "bottom"
+radius = 0
+shadow = false
+start = [ "launcher", "spacer_2", "taskbar" ]
+thickness = 33
+widget_spacing = 8
+
+    [bar.default.dead_zone.actions]
+    back = "exec noctalia msg panel-toggle noctalia/wallhaven:browser"
+
+    [[bar.default.capsule_group]]
+    accordion = false
+    accordion_direction = "end"
+    border_width = 1.0
+    enabled = true
+    fill = "surface_container"
+    id = "g2"
+    members = [ "tray", "volume", "clock" ]
+    opacity = 0.0
+    padding = 6.0
+
+[calendar]
+
+[control_center]
+hidden_tabs = [ "monitor", "weather", "calendar" ]
+width = 840
+
+    [control_center.calendar]
+    show_events_card = false
+
+    [[control_center.shortcuts]]
+    type = "nightlight"
+
+    [[control_center.shortcuts]]
+    type = "notification"
+
+[desktop_widgets]
+schema_version = 2
+widget_order = [ "desktop-widget-0000000000000001" ]
+
+    [desktop_widgets.grid]
+    cell_size = 16
+    major_interval = 4
+    visible = true
+
+    [desktop_widgets.widget.desktop-widget-0000000000000001]
+    box_height = 0.0
+    box_width = 0.0
+    cx = 165.73611450195312
+    cy = 160.0
+    output = "__PRIMARY_OUTPUT__"
+    placement_height = 768.0
+    placement_width = 1360.0
+    rotation = 0.043703000992536545
+    type = "remo/noctes:note"
+
+        [desktop_widgets.widget.desktop-widget-0000000000000001.settings]
+        background = false
+        background_color = "primary"
+        font_size = 18
+        key = "nota-1"
+
+[dock]
+auto_hide = false
+background_opacity = 0.89999997988343239
+enabled = false
+icon_size = 40
+margin_edge = 2
+reserve_space = false
+shadow = false
+smart_auto_hide = true
+
+[hot_corners]
+delay_ms = 400
+
+    [hot_corners.top_left]
+    action = "window_switcher"
+
+[lockscreen_widgets]
+enabled = false
+schema_version = 2
+widget_order = [ "lockscreen-login-box@SHINE", "lockscreen-login-box@__PRIMARY_OUTPUT__" ]
+
+    [lockscreen_widgets.grid]
+    cell_size = 16
+    major_interval = 4
+    visible = true
+
+    [lockscreen_widgets.widget."lockscreen-login-box@__PRIMARY_OUTPUT__"]
+    box_height = 196.0
+    box_width = 810.0
+    cx = 680.0
+    cy = 586.0
+    output = "__PRIMARY_OUTPUT__"
+    placement_height = 768.0
+    placement_width = 1360.0
+    rotation = 0.0
+    type = "login_box"
+
+        [lockscreen_widgets.widget."lockscreen-login-box@__PRIMARY_OUTPUT__".settings]
+        background_color = "surface_container"
+        background_opacity = 0.88
+        background_radius = 12.0
+        center_password_text = false
+        input_opacity = 1.0
+        input_radius = 6.0
+        layout = "regular"
+        show_caps_lock = true
+        show_keyboard_layout = true
+        show_login_button = true
+        show_media = true
+        show_password_reveal = true
+        show_session_buttons = true
+        show_unlock_hint = true
+        show_weather = true
+
+    [lockscreen_widgets.widget."lockscreen-login-box@SHINE"]
+    box_height = 196.0
+    box_width = 810.0
+    cx = 806.0
+    cy = 598.66668701171875
+    output = "SHINE"
+    placement_height = 720.0
+    placement_width = 1612.0
+    rotation = 0.0
+    type = "login_box"
+
+        [lockscreen_widgets.widget."lockscreen-login-box@SHINE".settings]
+        background_color = "surface_container"
+        background_opacity = 0.88
+        background_radius = 12.0
+        center_password_text = false
+        input_opacity = 1.0
+        input_radius = 6.0
+        layout = "regular"
+        show_caps_lock = true
+        show_keyboard_layout = true
+        show_login_button = true
+        show_media = true
+        show_password_reveal = true
+        show_session_buttons = true
+        show_unlock_hint = true
+        show_weather = true
+
+[plugin_settings."h465855hgg/lyrics"]
+lyrics_sources = [
+    "musixmatch",
+    "netease",
+    "kugou",
+    "lrclib",
+    "spotify",
+    "splayer_next",
+    "qqmusic",
+    "splayer",
+    "qishui",
+    "apple_music"
+]
+
+[plugin_settings."remo/noctes"]
+paper_opacity = 0.80000000000000004
+save_path = "@HOME@/Documents"
+
+[plugins]
+enabled = []
+
+[shell]
+app_icon_color = "primary"
+avatar_path = ""
+button_borders = false
+card_borders = false
+font_family = "JetBrainsMonoNL NFM"
+input_borders = false
+polkit_agent = true
+popup_borders = false
+screen_time_enabled = true
+telemetry_enabled = true
+umbriel_overview_type_to_launch_enabled = true
+
+    [shell.launcher]
+    categories = false
+    layout = "simple"
+
+    [shell.panel]
+    borders = false
+    control_center_placement = "floating"
+    shadow = false
+    transparency_mode = "glass"
+
+    [shell.screenshot]
+    show_cursor = true
+
+    [[shell.session.actions]]
+    action = "lock"
+    countdown_seconds = 0.0
+    enabled = true
+    shortcut = "1"
+    variant = "default"
+
+    [[shell.session.actions]]
+    action = "logout"
+    countdown_seconds = 0.0
+    enabled = true
+    shortcut = "2"
+    variant = "default"
+
+    [[shell.session.actions]]
+    action = "lock_and_suspend"
+    countdown_seconds = 0.0
+    enabled = true
+    shortcut = "3"
+    variant = "default"
+
+    [[shell.session.actions]]
+    action = "reboot"
+    countdown_seconds = 0.0
+    enabled = true
+    shortcut = "4"
+    variant = "default"
+
+    [[shell.session.actions]]
+    action = "shutdown"
+    countdown_seconds = 0.0
+    enabled = true
+    shortcut = "5"
+    variant = "destructive"
+
+    [[shell.session.actions]]
+    action = "command"
+    command = "notify-send 'Noctalia' 'Custom session entry'"
+    countdown_seconds = 0.0
+    enabled = false
+    variant = "default"
+
+    [shell.shadow]
+    alpha = 0.31999999284744263
+    direction = "up"
+
+    [shell.window_switcher]
+    mru = true
+    style = "compact"
+
+[system.monitor]
+gpu_temp_activity_threshold = 80
+gpu_temp_critical_threshold = 95
+
+[theme]
+builtin = "Rosé Pine"
+community_palette = "Inabakumori"
+shell_mode = "dark"
+source = "community"
+wallpaper_scheme = "m3-tonal-spot"
+
+    [theme.templates]
+    builtin_ids = [ "btop", "foot", "gtk3", "gtk4", "kcolorscheme", "labwc", "mango", "qt", "umbriel" ]
+    community_ids = [ "serein", "micro", "prismlauncher", "fuzzel", "obs", "whitesur-icons" ]
+
+[wallpaper]
+directory = "@WALLPAPER_DIR@"
+
+    [wallpaper.default]
+    path = "@WALLPAPER@"
+
+    [wallpaper.last]
+    path = "@WALLPAPER@"
+
+
+[widget.control-center]
+glyph = "stack-2"
+
+[widget.launcher]
+glyph = "square-rotated-filled"
+scale = 1.6500000000000001
+
+[widget.spacer_2]
+length = 9
+type = "spacer"
+
+[widget.sysmon]
+glyph = "artboard-filled"
+stat = "gpu_usage"
+
+[widget.taskbar]
+capsule_border_width = 1.5
+icon_scale = 1.8000000000000003
+item_spacing = 8
+window_title_max_width = 73
+
+[widget.tray]
+drawer = true
+pinned = [
+    "steam",
+    "faugus-launcher",
+    "1BacA7FBGQ",
+    "spotify-client",
+    "Sunshine",
+    "tray-icon tray app tray_1",
+    "Lunar Client",
+    "Discord",
+    "3t6jjnsZ5V",
+    "8561-1",
+    "9688-1",
+    "gpu-screen-recorder-ui",
+    "44348-1"
+]
+
+[widget.volume]
+show_label = false
+
+[widget.widget]
+type = "tordex/processes:widget"
+
+[widget.workspaces]
+active_pill_size = 2.3500000000000001
+capsule_border_width = 5.0
+capsule_opacity = 0.38
+capsule_padding = 5
+font_family = "JetBrainsMonoNL Nerd Font"
+font_scale = 1.1300000000000001
+font_weight = 800
+inactive_pill_size = 1.2
+pill_scale = 1.0
+scale = 1.1500000000000001

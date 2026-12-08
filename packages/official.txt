@@ -1,0 +1,32 @@
+# Official Arch / CachyOS repositories
+# Compositor + apps
+mangowm
+luciole
+foot
+fuzzel
+xdg-desktop-portal
+xdg-desktop-portal-wlr
+xdg-desktop-portal-gtk
+
+# Clipboard
+wl-clip-persist
+wl-clipboard
+
+# Display / media / input
+wlr-randr
+playerctl
+wireplumber
+
+# Fonts and theme assets used by the configs
+adwaita-fonts
+adwaita-cursors
+ttf-jetbrains-mono-nerd
+adw-gtk-theme
+whitesur-icon-theme
+qt5ct
+qt6ct
+noto-fonts
+noto-fonts-emoji
+
+# Installer UI
+gum

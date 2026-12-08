@@ -1,0 +1,20 @@
+# Output/monitor config lives in outputs.toml (generated per machine by
+# `enigma-monitors`). Do not hardcode [output.*] here.
+
+[appearance.blur]
+radius = 3
+
+[appearance.title_bar]
+height = 28
+font = "Adwaita Sans 10"
+title_align = "center"
+button_position = "right"
+buttons = ["minimize", "maximize", "close"]
+button_size = -1
+button_gap = 8
+button_padding = -1
+button_corner_radius = -1
+button_glyph = "hover"
+button_glyph_size = -1
+button_glyph_stroke = -1
+button_background = true

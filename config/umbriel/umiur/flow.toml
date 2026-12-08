@@ -1,0 +1,13 @@
+[layout]
+mode = "scrolling"
+extent_presets = [0.333, 0.5, 0.667]
+
+[appearance.title_bar]
+mode = "off"
+[layout.scrolling]
+default_extent_fraction = 0.5
+
+[hot_corners.top_left]
+enabled = false
+delay_ms = 500
+action = "overview-open"
